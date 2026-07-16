@@ -1,4 +1,4 @@
-## 6.0.0
+## 6.0.0-beta.1
 
 * Updated Plaid Link iOS to 7.0.3.
 * Updated Plaid Link Android to 5.5.3.
