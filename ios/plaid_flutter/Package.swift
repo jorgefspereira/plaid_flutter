@@ -13,7 +13,7 @@ let package = Package(
     ],
     dependencies: [
         .package(name: "FlutterFramework", path: "../FlutterFramework"),
-        .package(url: "https://github.com/plaid/plaid-link-ios-spm.git", exact: "7.0.3")
+        .package(url: "https://github.com/plaid/plaid-link-ios-spm.git", exact: "7.3.1")
     ],
     targets: [
         .target(

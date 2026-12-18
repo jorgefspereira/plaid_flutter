@@ -1,15 +1,16 @@
-/// The native LinkKit session created for a link token.
+/// The native Link session created for a link token.
 ///
-/// LinkKit 7 requires a token to be used with the session type it was created
-/// for. Tokens for different session types are not interchangeable.
+/// The native SDKs (LinkKit 7 on iOS, Link SDK 6 on Android) require a token
+/// to be used with the session type it was created for. Tokens for different
+/// session types are not interchangeable.
 enum LinkSessionType {
-  /// A standard, user-presented Plaid Link session on iOS.
+  /// A standard, user-presented Plaid Link session.
   standard,
 
-  /// A Plaid Layer session on iOS.
+  /// A Plaid Layer session.
   layer,
 
-  /// A headless Link session on iOS that runs without presenting Link UI.
+  /// A headless Link session that runs without presenting Link UI.
   headless,
 }
 
@@ -17,11 +18,12 @@ class LinkTokenConfiguration {
   /// Specify a link_token to authenticate your app with Link. This is a short lived, one-time use token that should be unique for each Link session
   final String token;
 
-  /// ANDROID ONLY: A bool indicating that Link should skip displaying a
-  /// loading animation and present Link UI once it is fully loaded.
+  /// No longer has any effect.
   ///
-  /// LinkKit 7 no longer supports this option on iOS. Use [sessionType] to
-  /// create a [LinkSessionType.headless] session when using a headless token.
+  /// LinkKit 7 on iOS and Link SDK 6 on Android removed this option. Use
+  /// [sessionType] to create a [LinkSessionType.headless] session when using
+  /// a headless token.
+  @Deprecated('Has no effect. Use sessionType: LinkSessionType.headless.')
   final bool noLoadingState;
 
   /// WEB ONLY: A receivedRedirectUri is required to support OAuth authentication flows when re-launching Link on a mobile device.
@@ -33,8 +35,8 @@ class LinkTokenConfiguration {
 
   /// The type of native Link session to create.
   ///
-  /// Android and web continue to use their platform-native handler APIs. iOS
-  /// uses this value to select the matching LinkKit 7 session API.
+  /// iOS and Android use this value to select the matching native session
+  /// API. Web ignores it.
   final LinkSessionType sessionType;
 
   /// The LinkTokenConfiguration only needs a token which is created by your app's

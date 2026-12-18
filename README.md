@@ -10,7 +10,7 @@ A Flutter plugin for [Plaid Link](https://plaid.com/docs/link).
 This plugin integrates the native SDKs:
 
 - [Plaid Link iOS SDK 7.x.x](https://plaid.com/docs/link/ios)
-- [Plaid Link Android SDK 5.x.x](https://plaid.com/docs/link/android)
+- [Plaid Link Android SDK 6.x.x](https://plaid.com/docs/link/android)
 - [Plaid Link JavaScript SDK](https://plaid.com/docs/link/web)
 
 Feel free to leave any feedback [here](https://github.com/jorgefspereira/plaid_flutter/issues).
@@ -43,6 +43,47 @@ Note that each time you open Link, you will need to get a new link_token from yo
 
 A link_token can be configured for different Link flows depending on the fields provided during token creation. It is the preferred way of initializing Link going forward. You will need to pass in most of your Link configurations server-side in the [/link/token/create](https://plaid.com/docs/#create-link-token) endpoint rather than client-side where they previously existed.
 
+### Session types
+
+Standard Link remains the default and requires no code changes:
+
+```dart
+const configuration = LinkTokenConfiguration(
+  token: '<GENERATED_LINK_TOKEN>',
+);
+```
+
+Layer and headless tokens must opt into their matching native session API
+(LinkKit 7 on iOS, Link SDK 6 on Android):
+
+```dart
+const layerConfiguration = LinkTokenConfiguration(
+  token: '<LAYER_LINK_TOKEN>',
+  sessionType: LinkSessionType.layer,
+);
+
+const headlessConfiguration = LinkTokenConfiguration(
+  token: '<HEADLESS_LINK_TOKEN>',
+  sessionType: LinkSessionType.headless,
+);
+```
+
+For standard and headless sessions, `create` completes when the native SDK
+calls `onLoad`; `open` then presents Link or starts the headless session. A
+Layer `create` completes as soon as its native session exists. Wait for a
+`LAYER_READY` event before calling `open`.
+
+`LAYER_NOT_AVAILABLE` is recoverable for Extended Autofill: call
+`PlaidLink.submit` on that same active Layer session with the requested phone
+number or date of birth, then wait for `LAYER_READY` or
+`LAYER_AUTOFILL_NOT_AVAILABLE`. Tokens are specific to their session type and
+cannot be interchanged.
+
+Embedded Link continues to use `PlaidEmbeddedView` and its dedicated embedded
+token configuration. `noLoadingState` is deprecated and has no effect on either
+platform; use `LinkSessionType.headless` instead. `showGradientBackground`
+applies only to standard Link on iOS.
+
 ## Installation
 
 Add `plaid_flutter` as a [dependency in your pubspec.yaml file](https://flutter.io/platform-plugins/).
@@ -65,46 +106,6 @@ Manager by default; if it was disabled locally, re-enable it with:
 ```shell
 flutter config --enable-swift-package-manager
 ```
-
-### LinkKit 7 session types
-
-Standard Link remains the default and requires no code changes:
-
-```dart
-const configuration = LinkTokenConfiguration(
-  token: '<GENERATED_LINK_TOKEN>',
-);
-```
-
-Layer and headless tokens must opt into their matching native LinkKit 7
-session API:
-
-```dart
-const layerConfiguration = LinkTokenConfiguration(
-  token: '<LAYER_LINK_TOKEN>',
-  sessionType: LinkSessionType.layer,
-);
-
-const headlessConfiguration = LinkTokenConfiguration(
-  token: '<HEADLESS_LINK_TOKEN>',
-  sessionType: LinkSessionType.headless,
-);
-```
-
-For standard and headless sessions, `create` completes when LinkKit calls
-`onLoad`; `open` then presents Link or calls `start()`. A Layer `create`
-completes as soon as its native session exists. Wait for a `LAYER_READY` event
-before calling `open`.
-
-`LAYER_NOT_AVAILABLE` is recoverable for Extended Autofill: call
-`PlaidLink.submit` on that same active Layer session with the requested phone
-number or date of birth, then wait for `LAYER_READY` or
-`LAYER_AUTOFILL_NOT_AVAILABLE`. Tokens are specific to their session type and
-cannot be interchanged.
-
-Embedded Link continues to use `PlaidEmbeddedView` and its dedicated embedded
-token configuration. The `noLoadingState` option is Android-only with LinkKit
-7; `showGradientBackground` applies only to standard Link on iOS.
 
 ### FinanceKit
 
@@ -145,9 +146,31 @@ These redirect URIs must be set up as [Universal Links](https://developer.apple.
 ## Android
 
 ### Requirements
+
+| Name | Version |
+|------|---------|
+| Flutter | >= 3.44.0 |
+| minSdk | >= 25 |
+| compileSdk | >= 36 |
+| Android Gradle Plugin | >= 8.9.1 |
+| Kotlin Gradle Plugin | >= 2.2.20 |
+
 #### Gradle Configuration
 
-Go to the project level `android/app/build.gradle` and make sure you are using a minSdk >= 21
+Plaid Link Android 6 requires API level 25, while Flutter's default
+`flutter.minSdkVersion` is 24. Set it explicitly in `android/app/build.gradle`
+(or `build.gradle.kts`):
+
+```groovy
+defaultConfig {
+    minSdk = 25
+}
+```
+
+The SDK depends on Kotlin 2.3 libraries, so apps with Kotlin sources (such as
+the default `MainActivity.kt`) must build with Kotlin Gradle Plugin 2.2.20 or
+later. Older versions fail with `Module was compiled with an incompatible
+version of Kotlin`.
 
 ### (Identity Verification only) - Enable camera support
 

@@ -1,7 +1,5 @@
 package com.github.jorgefspereira.plaid_flutter;
 
-import android.app.Activity;
-import android.app.Application;
 import android.content.Context;
 import android.view.View;
 import android.widget.FrameLayout;
@@ -9,107 +7,81 @@ import android.widget.FrameLayout;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import java.util.Map;
 import java.util.HashMap;
+import java.util.Map;
 
-import io.flutter.plugin.common.BinaryMessenger;
-import io.flutter.plugin.common.MethodChannel;
 import io.flutter.plugin.common.StandardMessageCodec;
 import io.flutter.plugin.platform.PlatformView;
 import io.flutter.plugin.platform.PlatformViewFactory;
 
 import com.plaid.link.Plaid;
-import com.plaid.link.PlaidHandler;
-import com.plaid.link.configuration.LinkTokenConfiguration;
-import com.plaid.link.result.LinkExit;
-import com.plaid.link.result.LinkSuccess;
-
-import kotlin.Unit;
-import kotlin.jvm.functions.Function1;
+import com.plaid.link.configuration.EmbeddedLinkTokenConfiguration;
 
 // Factory class
 public class PLKEmbeddedView extends PlatformViewFactory {
 
-    private final BinaryMessenger messenger;
     private final PlaidFlutterPlugin plugin;
 
-    public PLKEmbeddedView(@NonNull BinaryMessenger messenger, @NonNull PlaidFlutterPlugin plugin) {
+    public PLKEmbeddedView(@NonNull PlaidFlutterPlugin plugin) {
         super(StandardMessageCodec.INSTANCE);
-        this.messenger = messenger;
         this.plugin = plugin;
     }
 
+    @NonNull
     @Override
     public PlatformView create(Context context, int viewId, @Nullable Object args) {
-        Map<String, Object> arguments = (Map<String, Object>) args;
-        String token = (String) arguments.get("token");
+        Object token = args instanceof Map ? ((Map<?, ?>) args).get("token") : null;
 
-        return new PLKEmbeddedPlatformView(context, plugin, token);
+        return new PLKEmbeddedPlatformView(context, plugin, token instanceof String ? (String) token : null);
     }
 }
 
 // PlatformView implementation
 class PLKEmbeddedPlatformView implements PlatformView {
 
-    private final Context context;
     private final PlaidFlutterPlugin plugin;
     private FrameLayout containerView;
 
     PLKEmbeddedPlatformView(Context context, PlaidFlutterPlugin plugin, String token) {
-        this.context = context;
         this.plugin = plugin;
-        createEmbeddedView(token);
-    }
-
-    private void createEmbeddedView(String token) {
-        containerView = new FrameLayout(context);
-        containerView.setLayoutParams(new FrameLayout.LayoutParams(
+        this.containerView = new FrameLayout(context);
+        this.containerView.setLayoutParams(new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT,
             FrameLayout.LayoutParams.MATCH_PARENT
         ));
 
-        Activity activity = plugin.getActivity();
-        if (token != null && activity != null) {
-            // Create LinkTokenConfiguration
-            LinkTokenConfiguration config = new LinkTokenConfiguration.Builder()
-                .token(token)
-                .build();
-
-            // Function to handle the full flow when user selects institution
-            Function1<LinkTokenConfiguration, Unit> onSuccess = new Function1<LinkTokenConfiguration, Unit>() {
-                @Override
-                public Unit invoke(LinkTokenConfiguration newConfig) {
-                    Application application = activity.getApplication();
-                    PlaidHandler handler = Plaid.create(application, newConfig);
-                    handler.open(activity);
-                    return Unit.INSTANCE;
-                }
-            };
-
-            // Create embedded view with callbacks
-            View embeddedView = Plaid.createLinkEmbeddedView(
-                activity,
-                config,
-                onSuccess,
-                this::onExit
-            );
-
-            // Add the embedded view to our container
-            containerView.addView(embeddedView);
+        if (token == null || token.isEmpty()) {
+            plugin.sendEvent(plugin.creationFailureEvent("INVALID_TOKEN", "A non-empty link token is required for Embedded Link."));
+            return;
         }
+
+        createEmbeddedView(context, token);
     }
 
-    private Unit onExit(LinkExit linkExit) {
-        Map<String, Object> data = new HashMap<>();
-        data.put("type", "exit");
-        data.put("metadata", plugin.mapFromExitMetadata(linkExit.getMetadata()));
+    private void createEmbeddedView(Context context, String token) {
+        plugin.registerLinkEventListener();
 
-        if (linkExit.getError() != null) {
-            data.put("error", plugin.mapFromError(linkExit.getError()));
+        EmbeddedLinkTokenConfiguration config = new EmbeddedLinkTokenConfiguration.Builder()
+            .token(token)
+            .onEmbeddedViewExit(exit -> plugin.sendEvent(plugin.mapFromExit(exit)))
+            .build();
+
+        try {
+            // Selecting an institution hands off to a full Link session, whose
+            // result is delivered to the plugin's activity result listener.
+            View embeddedView = Plaid.createPlaidEmbeddedLinkView(context, config, plugin::openEmbeddedContinuation);
+
+            containerView.addView(embeddedView, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            ));
+
+            Map<String, Object> data = new HashMap<>();
+            data.put("type", "onload");
+            plugin.sendEvent(data);
+        } catch (Throwable error) {
+            plugin.sendEvent(plugin.creationFailureEvent("EMBEDDED_SESSION_CREATE_ERROR", PlaidFlutterPlugin.errorMessage(error)));
         }
-
-        plugin.sendEvent(data);
-        return Unit.INSTANCE;
     }
 
     @Override

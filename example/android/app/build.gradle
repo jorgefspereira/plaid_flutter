@@ -40,7 +40,8 @@ android {
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.github.jorgefspereira.plaid_flutter_example"
-        minSdk = flutter.minSdkVersion
+        // Plaid Link Android SDK 6 requires API level 25 or later.
+        minSdk = 25
         targetSdk = flutter.targetSdkVersion
         versionCode = flutterVersionCode.toInteger()
         versionName = flutterVersionName

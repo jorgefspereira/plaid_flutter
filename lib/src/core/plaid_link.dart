@@ -47,9 +47,9 @@ class PlaidLink {
 
   /// Creates and preloads a one-time native Link session.
   ///
-  /// On iOS this completes when a standard or headless session invokes
-  /// LinkKit's `onLoad`. For Layer, it completes as soon as the native session
-  /// is created so that data can be submitted before `LAYER_READY`.
+  /// On iOS and Android this completes when a standard or headless session
+  /// invokes the native `onLoad`. For Layer, it completes as soon as the native
+  /// session is created so that data can be submitted before `LAYER_READY`.
   static Future<void> create(
       {required LinkTokenConfiguration configuration}) async {
     await _platform.create(configuration: configuration);
@@ -57,9 +57,9 @@ class PlaidLink {
 
   /// Opens the created Link session.
   ///
-  /// On iOS, this presents a standard or Layer session. For a
+  /// On iOS and Android, this presents a standard or Layer session. For a
   /// [LinkSessionType.headless] configuration, it starts the headless session
-  /// instead. Android and web retain their platform-native open behavior.
+  /// instead. Web retains its platform-native open behavior.
   static Future<void> open() async {
     await _platform.open();
   }

@@ -41,7 +41,7 @@ class _MyAppState extends State<MyApp> {
   void _createLinkTokenConfiguration() async {
     LinkTokenConfiguration configuration = const LinkTokenConfiguration(
       token: "GENERATED_LINK_TOKEN",
-      // Use LinkSessionType.layer or .headless for matching LinkKit 7 tokens.
+      // Use LinkSessionType.layer or .headless for Layer and headless tokens.
       sessionType: LinkSessionType.standard,
     );
 

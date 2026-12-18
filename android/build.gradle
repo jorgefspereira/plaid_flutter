@@ -8,7 +8,7 @@ buildscript {
     }
 
     dependencies {
-        classpath 'com.android.tools.build:gradle:7.4.2'
+        classpath 'com.android.tools.build:gradle:8.13.0'
     }
 }
 
@@ -22,28 +22,25 @@ allprojects {
 apply plugin: 'com.android.library'
 
 android {
-    // conditional for compatibility with older gradle versions
-    if (project.android.hasProperty('namespace')) {
-        namespace = "com.github.jorgefspereira.plaid_flutter"
-    }
+    namespace = "com.github.jorgefspereira.plaid_flutter"
 
-    compileSdk = 34
+    compileSdk = 36
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
     defaultConfig {
-        minSdk = 21
+        minSdk = 25
         consumerProguardFiles 'proguard-rules.pro'
     }
 
-    lintOptions {
+    lint {
         disable 'InvalidPackage'
     }
 
     dependencies {
-        implementation 'com.plaid.link:sdk-core:5.5.3'
+        implementation 'com.plaid.link:sdk-core:6.3.1'
     }
 }

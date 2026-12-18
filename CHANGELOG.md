@@ -1,3 +1,14 @@
+## 6.0.1
+
+* Updated Plaid Link iOS to 7.3.1.
+* Updated Plaid Link Android to 6.3.1.
+* Reimplemented the Android plugin against the session-based Link SDK 6 API. `LinkSessionType` now selects the matching standard, Layer, or headless session on Android too, and `PlaidLink.create` completes on `onLoad` (or immediately for Layer), as on iOS.
+* Android `PlaidLink.open` now fails with `SESSION_NOT_READY` until the session has loaded, and `PlaidLink.submit` fails with `PLAID_NO_LAYER_SESSION` without an active Layer session, matching iOS.
+* Android Embedded Link uses `createPlaidEmbeddedLinkView`; the Link session it hands off to reports through `onSuccess`/`onExit`, and the embedded view now emits `onLoad`.
+* Android now reports `errorType` and `errorJson` on exit errors and `issueId`, `issueDescription`, and `issueDetectedAt` on events.
+* BREAKING CHANGE: Android now requires minSdk 25, compileSdk 36, Android Gradle Plugin 8.9.1, and Kotlin Gradle Plugin 2.2.20.
+* Deprecated `LinkTokenConfiguration.noLoadingState`, which no longer has any effect on either platform. Use `LinkSessionType.headless`.
+
 ## 6.0.0-beta.1
 
 * Updated Plaid Link iOS to 7.0.3.
