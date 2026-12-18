@@ -1,3 +1,29 @@
+## 6.0.1
+
+* Updated Plaid Link iOS to 7.3.1.
+* Updated Plaid Link Android to 6.3.1.
+* Reimplemented the Android plugin against the session-based Link SDK 6 API. `LinkSessionType` now selects the matching standard, Layer, or headless session on Android too, and `PlaidLink.create` completes on `onLoad` (or immediately for Layer), as on iOS.
+* Android `PlaidLink.open` now fails with `SESSION_NOT_READY` until the session has loaded, and `PlaidLink.submit` fails with `PLAID_NO_LAYER_SESSION` without an active Layer session, matching iOS.
+* Android Embedded Link uses `createPlaidEmbeddedLinkView`; the Link session it hands off to reports through `onSuccess`/`onExit`, and the embedded view now emits `onLoad`.
+* Android now reports `errorType` and `errorJson` on exit errors and `issueId`, `issueDescription`, and `issueDetectedAt` on events.
+* BREAKING CHANGE: Android now requires minSdk 25, compileSdk 36, Android Gradle Plugin 8.9.1, and Kotlin Gradle Plugin 2.2.20.
+* Deprecated `LinkTokenConfiguration.noLoadingState`, which no longer has any effect on either platform. Use `LinkSessionType.headless`.
+
+## 6.0.0-beta.1
+
+* Updated Plaid Link iOS to 7.0.3.
+* Updated Plaid Link Android to 5.5.3.
+* Reimplemented the iOS plugin in Swift against the Swift-native `LinkKit` API; `LinkKitObjC` is no longer imported.
+* BREAKING CHANGE: iOS now uses Swift Package Manager exclusively. Removed the CocoaPods specification and raised the minimums to Flutter 3.44.0, Xcode 16.1, Swift 5.10, and iOS 15.
+* Added `LinkSessionType` so standard, Layer, and headless LinkKit 7 sessions use their dedicated native creation APIs.
+* Layer creation now returns the active session before readiness so Extended Autofill data can be submitted after `LAYER_NOT_AVAILABLE`; presentation remains gated on `LAYER_READY`.
+* Added LinkKit 7 issue metadata (`issueId`, `issueDescription`, and `issueDetectedAt`) to `LinkEventMetadata`.
+* Added LinkKit 7 raw exit error metadata as `LinkError.errorJson`.
+* Migrated Embedded Link to `EmbeddedLinkTokenConfiguration` and FinanceKit sync to `PlaidFinanceKit.SyncBehavior`; added the public `PlaidLink.syncFinanceKit` facade.
+* BREAKING CHANGE: Removed `PlaidLink.resumeAfterTermination`, which LinkKit 7 no longer supports.
+* `noLoadingState` is now Android-only; `showGradientBackground` is supported for standard Link sessions on iOS.
+* iOS now reports LinkKit 7's corrected `continue_to_third_party` exit status spelling, and FinanceKit failures use symbolic LinkKit 7 error codes instead of legacy numeric `NSError` codes.
+
 ## 5.2.1
 
 * Updated Android SDK to 5.5.3

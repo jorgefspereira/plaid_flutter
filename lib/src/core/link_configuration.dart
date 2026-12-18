@@ -1,15 +1,43 @@
+/// The native Link session created for a link token.
+///
+/// The native SDKs (LinkKit 7 on iOS, Link SDK 6 on Android) require a token
+/// to be used with the session type it was created for. Tokens for different
+/// session types are not interchangeable.
+enum LinkSessionType {
+  /// A standard, user-presented Plaid Link session.
+  standard,
+
+  /// A Plaid Layer session.
+  layer,
+
+  /// A headless Link session that runs without presenting Link UI.
+  headless,
+}
+
 class LinkTokenConfiguration {
   /// Specify a link_token to authenticate your app with Link. This is a short lived, one-time use token that should be unique for each Link session
   final String token;
 
-  /// MOBILE ONLY: A bool indicating that Link should skip displaying a loading animation and Link UI will be presented once it is fully loaded.
+  /// No longer has any effect.
+  ///
+  /// LinkKit 7 on iOS and Link SDK 6 on Android removed this option. Use
+  /// [sessionType] to create a [LinkSessionType.headless] session when using
+  /// a headless token.
+  @Deprecated('Has no effect. Use sessionType: LinkSessionType.headless.')
   final bool noLoadingState;
 
   /// WEB ONLY: A receivedRedirectUri is required to support OAuth authentication flows when re-launching Link on a mobile device.
   final String? receivedRedirectUri;
 
-  /// A Boolean value that determines whether Link displays a transparent gradient background.
+  /// IOS STANDARD LINK ONLY: Whether Link displays a transparent gradient
+  /// background.
   final bool showGradientBackground;
+
+  /// The type of native Link session to create.
+  ///
+  /// iOS and Android use this value to select the matching native session
+  /// API. Web ignores it.
+  final LinkSessionType sessionType;
 
   /// The LinkTokenConfiguration only needs a token which is created by your app's
   /// server and passed to your app's client to initialize Link. The Link configuration parameters that were
@@ -23,6 +51,7 @@ class LinkTokenConfiguration {
     this.noLoadingState = false,
     this.showGradientBackground = false,
     this.receivedRedirectUri,
+    this.sessionType = LinkSessionType.standard,
   });
 
   /// Returns a representation of this object as a JSON object.
@@ -32,6 +61,7 @@ class LinkTokenConfiguration {
       'noLoadingState': noLoadingState,
       'receivedRedirectUri': receivedRedirectUri,
       'showGradientBackground': showGradientBackground,
+      'sessionType': sessionType.name,
     };
   }
 
@@ -39,12 +69,20 @@ class LinkTokenConfiguration {
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is LinkTokenConfiguration &&
-          runtimeType == other.runtimeType &&
-          hashCode == other.hashCode;
+          token == other.token &&
+          noLoadingState == other.noLoadingState &&
+          receivedRedirectUri == other.receivedRedirectUri &&
+          showGradientBackground == other.showGradientBackground &&
+          sessionType == other.sessionType;
 
   @override
-  int get hashCode => Object.hash(token.hashCode, noLoadingState.hashCode,
-      receivedRedirectUri.hashCode, showGradientBackground.hashCode);
+  int get hashCode => Object.hash(
+        token.hashCode,
+        noLoadingState.hashCode,
+        receivedRedirectUri.hashCode,
+        showGradientBackground.hashCode,
+        sessionType.hashCode,
+      );
 }
 
 /// Data to submit during a Link session.
